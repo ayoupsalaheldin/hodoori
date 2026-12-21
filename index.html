@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حضوري ومرتبي</title>
+<meta name="claude:search" content="تطبيق لتسجيل الحضور والانصراف وحساب المرتب الصافي. كل شخص يسجل ساعات عمله بسعر ساعته ويخصم السلف والمشتريات والعجز والخصومات ويضيف المكافآت، والشهر يبدأ يوم 21 وينتهي يوم 20. البيانات تبقى على جهاز كل شخص فقط. شبيه ببطاقة الحضور وحاسبة الأجر بالساعة.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff0;--card:#fff;--ink:#14262b;--mute:#5d6f73;--line:#d5dcde;--acc:#0f766e;--acc-ink:#fff;--out:#9a3412;--ded:#b45309;--soft:#e3f1ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1c;--card:#16262a;--ink:#e6efee;--mute:#92a8ab;--line:#274045;--acc:#3cc4b5;--acc-ink:#062a26;--out:#f59e6b;--ded:#f0a24a;--soft:#183a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1c;--card:#16262a;--ink:#e6efee;--mute:#92a8ab;--line:#274045;--acc:#3cc4b5;--acc-ink:#062a26;--out:#f59e6b;--ded:#f0a24a;--soft:#183a3a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:20px;margin:6px 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav b{font-size:15px;text-align:center;flex:1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clock{width:100%;min-height:76px;font-size:22px;font-weight:700;background:var(--acc);color:var(--acc-ink);border:0;border-radius:14px}
+.clock.out{background:var(--out);color:#fff}
+.timer{text-align:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0 10px;direction:ltr}
+.sub{color:var(--mute);font-size:14px;text-align:center;margin-top:8px}
+.net{text-align:center;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.net span{display:block;color:var(--mute);font-size:14px}
+.net strong{font-size:38px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;padding:5px 0;font-variant-numeric:tabular-nums}
+.row.ded b{color:var(--ded)}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{margin-top:12px;width:100%;background:var(--soft);border-color:var(--acc);font-weight:500}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
+.day{border-top:1px solid var(--line);padding:10px 0}
+.day:first-of-type{border-top:0}
+.dh{display:flex;justify-content:space-between;font-weight:500}
+.dh span:last-child{font-variant-numeric:tabular-nums}
+.ses{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;margin-top:2px}
+.ses button{min-height:36px;padding:2px 10px;font-size:13px;border-color:transparent;color:var(--out)}
+.empty{color:var(--mute);text-align:center;padding:10px 0}
+.ltr{direction:ltr;unicode-bidi:embed}
+.foot{color:var(--mute);font-size:13px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>حضوري ومرتبي</h1>
+
+<div class="card nav">
+  <button id="prev" aria-label="الشهر السابق">&rarr;</button>
+  <b id="plabel"></b>
+  <button id="next" aria-label="الشهر التالي">&larr;</button>
+</div>
+
+<div class="card">
+  <div class="timer" id="timer">00:00:00</div>
+  <button class="clock" id="clock">تسجيل حضور</button>
+  <div class="sub" id="clocksub"></div>
+</div>
+
+<div class="card">
+  <div class="net"><span>صافي المرتب</span><strong id="net">0</strong></div>
+  <div class="row"><span>عدد الساعات</span><b id="hrs">0</b></div>
+  <div class="row"><span>إجمالي الساعات بالجنيه</span><b id="gross">0</b></div>
+  <div class="row ded"><span>سلف وعجز وخصومات</span><b id="dtot">0</b></div>
+  <div class="row"><span>مكافآت</span><b id="btot">0</b></div>
+  <label for="rate">سعر ساعتي (ج)</label>
+  <input id="rate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="مثلا 30">
+</div>
+
+<div class="card">
+  <h2>اليوميات</h2>
+  <div id="days"></div>
+  <details>
+    <summary>نسيت تسجل؟ أضف يوم يدويا</summary>
+    <label for="md">اليوم</label><input id="md" type="date">
+    <div class="two">
+      <div><label for="ms">من</label><input id="ms" type="time"></div>
+      <div><label for="me">إلى</label><input id="me" type="time"></div>
+    </div>
+    <button class="go" id="addm">حفظ اليوم</button>
+  </details>
+</div>
+
+<div class="card">
+  <h2>سلف وخصومات ومكافآت</h2>
+  <div id="deds"></div>
+  <details>
+    <summary>إضافة سلفة أو خصم أو مكافأة</summary>
+    <label for="dt">النوع</label>
+    <select id="dt"><option>سلفة</option><option>مشتريات</option><option>عجز</option><option>خصم</option><option>مكافأة</option></select>
+    <div class="two">
+      <div><label for="da">المبلغ (ج)</label><input id="da" type="number" inputmode="decimal" min="0"></div>
+      <div><label for="dd">التاريخ</label><input id="dd" type="date"></div>
+    </div>
+    <label for="dn">ملاحظة</label><input id="dn" type="text" placeholder="اختياري">
+    <button class="go" id="addd">حفظ</button>
+  </details>
+</div>
+
+<p class="foot">بياناتك محفوظة على هذا الجهاز وهذا المتصفح فقط، ولا يراها أحد غيرك. افتح التطبيق من نفس المتصفح كل مرة، ومسح بيانات المتصفح يمسحها.</p>
+</main>
+
+<script>
+(function(){
+var KEY="attendance-v1";
+var S={rate:0,entries:[],open:null,deds:[]};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(S,p);}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var off=0;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function num(x){return (Math.round(x*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})}
+function pad(n){return n<10?"0"+n:""+n}
+function dkey(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function tm(ms){var d=new Date(ms),h=d.getHours(),m=pad(d.getMinutes());return (h%12||12)+":"+m+(h<12?" ص":" م")}
+function hm(h){var t=Math.round(h*60);return Math.floor(t/60)+"س "+pad(t%60)+"د"}
+function dl(k,o){var a=k.split("-");return new Date(+a[0],+a[1]-1,+a[2]).toLocaleDateString("ar-EG-u-nu-latn",o)}
+function range(){var t=new Date(),m=t.getMonth();if(t.getDate()<21)m--;m+=off;return[new Date(t.getFullYear(),m,21),new Date(t.getFullYear(),m+1,20,23,59,59,999)]}
+
+function render(){
+  var r=range(),s=r[0].getTime(),e=r[1].getTime();
+  var fo={day:"numeric",month:"long"};
+  $("plabel").textContent=r[0].toLocaleDateString("ar-EG-u-nu-latn",fo)+" إلى "+r[1].toLocaleDateString("ar-EG-u-nu-latn",fo);
+  $("next").disabled=off>=0;
+  var es=S.entries.filter(function(x){return x.start>=s&&x.start<=e}).sort(function(a,b){return b.start-a.start});
+  var ds=S.deds.filter(function(x){return x.ts>=s&&x.ts<=e}).sort(function(a,b){return b.ts-a.ts});
+  var hours=0,gross=0,days={},order=[];
+  es.forEach(function(x){var h=(x.end-x.start)/36e5,v=h*x.rate;hours+=h;gross+=v;var k=dkey(x.start);if(!days[k]){days[k]={h:0,v:0,l:[]};order.push(k)}days[k].h+=h;days[k].v+=v;days[k].l.push(x)});
+  var dt=0,bt=0;ds.forEach(function(x){if(x.type==="مكافأة")bt+=x.amt;else dt+=x.amt});
+  $("hrs").textContent=hm(hours);
+  $("gross").textContent=num(gross)+" ج";
+  $("dtot").textContent="- "+num(dt)+" ج";$("btot").textContent="+ "+num(bt)+" ج";
+  $("net").textContent=num(gross+bt-dt)+" ج";
+  $("days").innerHTML=order.length?order.map(function(k){var d=days[k];
+    return '<div class="day"><div class="dh"><span>'+dl(k,{weekday:"long",day:"numeric",month:"short"})+'</span><span>'+hm(d.h)+' · '+num(d.v)+' ج</span></div>'+
+    d.l.map(function(x){return '<div class="ses"><span class="ltr">'+tm(x.start)+' - '+tm(x.end)+' ('+num(x.rate)+' ج/س)</span><button data-e="'+x.id+'">حذف</button></div>'}).join("")+'</div>'
+  }).join(""):'<div class="empty">لا توجد ساعات مسجلة في هذا الشهر</div>';
+  $("deds").innerHTML=ds.length?ds.map(function(x){
+    return '<div class="day"><div class="dh"><span>'+esc(x.type)+(x.note?" - "+esc(x.note):"")+'</span><span>'+(x.type==="مكافأة"?"+ ":"- ")+num(x.amt)+' ج</span></div><div class="ses"><span>'+dl(dkey(x.ts),{day:"numeric",month:"short"})+'</span><button data-d="'+x.id+'">حذف</button></div></div>'
+  }).join(""):'<div class="empty">لا يوجد خصومات في هذا الشهر</div>';
+  clockUI();
+}
+function clockUI(){
+  var b=$("clock");
+  if(S.open){b.textContent="تسجيل انصراف";b.className="clock out";$("clocksub").textContent="حضرت الساعة "+tm(S.open.start)}
+  else{b.textContent="تسجيل حضور";b.className="clock";$("clocksub").textContent=S.rate>0?"":"اكتب سعر ساعتك تحت علشان يتحسب المرتب"}
+  tick();
+}
+function tick(){
+  var t=S.open?Math.floor((Date.now()-S.open.start)/1000):0;
+  $("timer").textContent=pad(Math.floor(t/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60);
+}
+setInterval(tick,1000);
+
+$("clock").onclick=function(){
+  if(!S.open){S.open={start:Date.now(),rate:S.rate}}
+  else{var n=Date.now();if(n-S.open.start>=60000)S.entries.push({id:n+"",start:S.open.start,end:n,rate:S.open.rate});S.open=null}
+  save();off=0;render();
+};
+$("rate").value=S.rate||"";
+$("rate").oninput=function(){S.rate=Math.max(0,parseFloat(this.value)||0);save();$("clocksub").textContent=""};
+$("prev").onclick=function(){off--;render()};
+$("next").onclick=function(){if(off<0){off++;render()}};
+
+$("addm").onclick=function(){
+  var d=$("md").value,a=$("ms").value,b=$("me").value;
+  if(!d||!a||!b){alert_("اختار اليوم ووقت الحضور والانصراف");return}
+  var st=new Date(d+"T"+a).getTime(),en=new Date(d+"T"+b).getTime();
+  if(en<=st)en+=864e5;
+  S.entries.push({id:Date.now()+"",start:st,end:en,rate:S.rate});save();
+  $("ms").value="";$("me").value="";
+  var r=range();if(st<r[0].getTime()||st>r[1].getTime()){off=0;while(st<range()[0].getTime())off--}
+  render();
+};
+$("addd").onclick=function(){
+  var a=parseFloat($("da").value);
+  if(!(a>0)){alert_("اكتب مبلغ صحيح");return}
+  var d=$("dd").value||dkey(Date.now());
+  S.deds.push({id:Date.now()+"",type:$("dt").value,amt:a,note:$("dn").value.trim(),ts:new Date(d+"T12:00").getTime()});save();
+  $("da").value="";$("dn").value="";render();
+};
+function alert_(m){$("clocksub").textContent=m}
+
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t.dataset)return;
+  if(t.dataset.e){S.entries=S.entries.filter(function(x){return x.id!==t.dataset.e});save();render()}
+  if(t.dataset.d){S.deds=S.deds.filter(function(x){return x.id!==t.dataset.d});save();render()}
+});
+$("md").value=dkey(Date.now());$("dd").value=dkey(Date.now());
+render();
+})();
+</script>
+</body>
+</html>
