@@ -98,13 +98,6 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
     <div class="btns" id="xch"><button data-q="20">+20</button><button data-q="30">+30</button><button data-q="50">+50</button><button data-q="100">+100</button></div>
     <div class="btns" style="margin-top:8px"><input id="xa" type="number" inputmode="decimal" min="0" style="flex:2"><button id="xadd" data-i="xB"></button></div>
   </div>
-  <div class="card" id="ccard" hidden>
-    <h2 data-i="cashT"></h2>
-    <div class="row"><span data-i="cashB"></span><b id="cbal"></b></div>
-    <label for="ca" data-i="amt"></label><input id="ca" type="number" inputmode="decimal" min="0">
-    <div class="btns"><button class="go" id="cin" data-i="cashIn"></button><button class="go" id="cout" data-i="cashOut"></button></div>
-    <details><summary data-i="cashH"></summary><div id="cl"></div></details>
-  </div>
   <div class="card">
     <label for="rate" data-i="rate"></label>
     <input id="rate" type="number" inputmode="decimal" min="0" step="0.5" data-p="ratePh">
@@ -231,7 +224,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
 <script>
 (function(){
 var KEY="attendance-v1";
-var D={rate:0,entries:[],open:null,deds:[],lang:"ar",name:"",cur:"",pin:"",mode:"system",acc:"teal",target:0,orders:{},extras:[],cash:[],lastBk:0,since:0,bkSnz:0,oRate:7,dlv:false,remOn:false,remIn:"09:00",remOut:"17:00"};
+var D={rate:0,entries:[],open:null,deds:[],lang:"ar",name:"",cur:"",pin:"",mode:"system",acc:"teal",target:0,orders:{},extras:[],lastBk:0,since:0,bkSnz:0,oRate:7,dlv:false,remOn:false,remIn:"09:00",remOut:"17:00"};
 var S=Object.assign({},D);
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(S,p);}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -267,7 +260,7 @@ tgS:["هدف ساعات الشهر (اختياري)","Monthly hours target (opti
 dlvL:["وضع مندوب التوصيل (حساب الأوردرات)","Delivery rider mode (count orders)"],orr:["سعر الأوردر","Price per order"],
 remL:["تذكير يومي بالحضور والانصراف","Daily punch-in / punch-out reminder"],remI:["وقت تذكير الحضور","Punch-in reminder time"],remO:["وقت تذكير الانصراف","Punch-out reminder time"],
 remInB:["ميعاد الحضور، متنساش تسجل","Time to punch in"],remOutB:["ميعاد الانصراف، متنساش تسجل","Time to punch out"],noPerm:["لازم تسمح بالإشعارات من إعدادات الموبايل","Please allow notifications in the phone settings"],
-wrk:["العمل والحساب","Work and pay"],ordC:["أوردرات التوصيل (من 5 لـ 20، ومن 20 لـ 5)","Delivery orders (5th to 20th, 20th to 5th)"],xL:["زيادة أوردر بعيد أو خدمة (جنيه)","Extra for a far order or service"],xB:["إضافة","Add"],xT:["إجمالي الزيادات","Extras total"],xAdd:["تمت إضافة","Added"],ttl:["الإجمالي","Total"],xW:["زيادة","Extra"],cashT:["عهدة التوصيل (فلوس الزبائن)","Delivery cash (customer money)"],cashB:["الباقي في إيدك","Cash in your hand"],cashIn:["تحصيل","Collected"],cashOut:["تسليم","Handed over"],cashH:["سجل العهدة","Cash log"],ordAdd:["أضف أوردرات ليوم","Add orders for a day"],oDay:["اليوم","Day"],oCnt:["عدد الأوردرات","Number of orders"],oXtra:["زيادة (اختياري)","Extra (optional)"],oSave:["إضافة","Add"],
+wrk:["العمل والحساب","Work and pay"],ordC:["أوردرات التوصيل (من 5 لـ 20، ومن 20 لـ 5)","Delivery orders (5th to 20th, 20th to 5th)"],xL:["زيادة أوردر بعيد أو خدمة (جنيه)","Extra for a far order or service"],xB:["إضافة","Add"],xT:["إجمالي الزيادات","Extras total"],xAdd:["تمت إضافة","Added"],ttl:["الإجمالي","Total"],xW:["زيادة","Extra"],ordAdd:["أضف أوردرات ليوم","Add orders for a day"],oDay:["اليوم","Day"],oCnt:["عدد الأوردرات","Number of orders"],oXtra:["زيادة (اختياري)","Extra (optional)"],oSave:["إضافة","Add"],
 ordNeed:["اختار اليوم واكتب عدد أوردرات أو زيادة","Pick a day and enter orders or an extra"],ordR:["تقرير الأوردرات","Orders report"],ordRh:["تقرير الأوردرات للفترة","Orders report for this period"],
 stT:["إحصائيات الشهر","Month statistics"],stBH:["أكثر يوم ساعات","Longest day"],stAH:["متوسط الساعات في يوم العمل","Average hours per working day"],stBO:["أكثر يوم أوردرات","Most orders in a day"],stAO:["متوسط الأوردرات في اليوم","Average orders per working day"],stHrs:["الساعات يوميا","Hours per day"],stOrd:["الأوردرات يوميا","Orders per day"],
 bkWarn:["عدّى # يوم من آخر نسخة احتياطية. اعمل نسخة علشان بياناتك ما تضيعش.","# days since your last backup. Make one so your data is not lost."],bkNow:["عمل نسخة الآن","Back up now"],bkLater:["فكرني بعدين","Remind me later"],rem:["التذكيرات","Reminders"],today:["النهاردة","Today"],yday:["أمس","Yesterday"],hr:["ساعة","Hour"],mn:["دقيقة","Minute"],look:["المظهر","Appearance"],mSys:["حسب النظام","System"],mLight:["فاتح","Light"],mDark:["غامق","Dark"],accent:["اللون","Color"]
@@ -375,8 +368,6 @@ $("opl").onclick=function(){ordTap(1)};$("omn").onclick=function(){ordTap(-1)};
 function addX(a){if(!(a>0)){toast(t("needAmt"));return}S.extras.push({id:Date.now()+"",amt:a,ts:Date.now()});save();render();toast(t("xAdd")+" "+num(a))}
 $("xch").onclick=function(ev){var q=ev.target.dataset&&ev.target.dataset.q;if(q)addX(+q)};
 $("xadd").onclick=function(){addX(parseFloat($("xa").value));$("xa").value=""};
-function addC(y){var a=parseFloat($("ca").value);if(!(a>0)){toast(t("needAmt"));return}S.cash.push({id:Date.now()+"",t:y,amt:a,ts:Date.now()});$("ca").value="";save();render();toast(t("xAdd")+" "+num(a))}
-$("cin").onclick=function(){addC("in")};$("cout").onclick=function(){addC("out")};
 function sched(){
   var N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(!N)return;
   N.cancel({notifications:[{id:1},{id:2}]}).catch(function(){}).then(function(){
@@ -399,8 +390,7 @@ function render(){
   $("dtot").innerHTML=money(o.dt);$("btot").innerHTML=money(o.bt);$("net").innerHTML=money(o.gross+o.ov+o.bt-o.dt);
   $("orow").hidden=!S.dlv;$("oval").innerHTML=o.oc+" · "+money(o.ov);
   $("trow").hidden=!(+S.target>0);if(+S.target>0){$("tgv").textContent=hm(o.hours)+" / "+hm(+S.target)+(o.hours<S.target?" · "+t("left")+" "+hm(S.target-o.hours):"");$("tbar").style.width=Math.min(100,o.hours/S.target*100)+"%"}
-  $("dcard").hidden=!S.dlv;var oq=S.orders[dkey(Date.now())];$("ocn").textContent=oq?oq.n:0;$("ccard").hidden=!S.dlv;var cb=0;S.cash.forEach(function(x){cb+=x.t==="in"?x.amt:-x.amt});$("cbal").innerHTML=money(cb);
-  $("cl").innerHTML=S.cash.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,40).map(function(x){var i=x.t==="in";return '<div class="day"><div class="dh"><span>'+t(i?"cashIn":"cashOut")+' · '+dl(dkey(x.ts),{weekday:"short",day:"numeric",month:"short"})+'</span><span class="'+(i?"plus":"minus")+'">'+(i?"+ ":"- ")+money(x.amt)+'</span></div><div class="ses"><span></span><button class="dl" data-cd="'+x.id+'">'+t("del")+'</button></div></div>'}).join("");
+  $("dcard").hidden=!S.dlv;var oq=S.orders[dkey(Date.now())];$("ocn").textContent=oq?oq.n:0;
   var xt=0,tk=dkey(Date.now());S.extras.forEach(function(x){if(dkey(x.ts)===tk)xt+=x.amt});$("odv").innerHTML=money(oq?oq.n*oq.r:0)+(xt>0?" + "+money(xt):"");
   var cc=cyc(),cs=cc[0].getTime(),ce=cc[1].getTime(),cn=0,cv=0,ck=[];
   if(S.dlv)Object.keys(S.orders).forEach(function(k){var a=k.split("-"),ms=new Date(+a[0],+a[1]-1,+a[2]).getTime(),q=S.orders[k];if(ms>=cs&&ms<ce&&q.n>0){cn+=q.n;cv+=q.n*q.r;ck.push(k)}});
@@ -482,12 +472,11 @@ document.addEventListener("click",function(ev){
   if(b.dataset.op||b.dataset.om){var k=b.dataset.op||b.dataset.om,q=S.orders[k];if(q){q.n=Math.max(0,q.n+(b.dataset.op?1:-1));save();render()}return}
   if(b.dataset.x){startEdit(b.dataset.x);return}
   if(b.dataset.c){S.acc=b.dataset.c;save();theme();tr();return}
-  if(!(b.dataset.e||b.dataset.d||b.dataset.xd||b.dataset.cd))return;
+  if(!(b.dataset.e||b.dataset.d||b.dataset.xd))return;
   if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent=t("sure");setTimeout(render,3000);return}
   if(b.dataset.e)S.entries=S.entries.filter(function(x){return x.id!==b.dataset.e});
   if(b.dataset.d)S.deds=S.deds.filter(function(x){return x.id!==b.dataset.d});
   if(b.dataset.xd)S.extras=S.extras.filter(function(x){return x.id!==b.dataset.xd});
-  if(b.dataset.cd)S.cash=S.cash.filter(function(x){return x.id!==b.dataset.cd});
   save();render();
 });
 
