@@ -70,6 +70,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
 .ord button{width:76px;height:76px;font-size:36px;border-radius:50%;padding:0}
 .ord div{text-align:center}.ord b{display:block;font-size:46px;line-height:1.1}
 #opl{background:var(--acc);color:var(--acc-ink);border:0}
+.chart{display:flex;align-items:flex-end;gap:2px;height:80px;margin:6px 0 10px;border-bottom:1px solid var(--line)}.chart i{flex:1;min-width:0;border-radius:2px 2px 0 0}
 </style>
 </head>
 <body>
@@ -82,6 +83,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
 </div>
 
 <section class="view" id="v-home">
+  <div class="card" id="bkb" hidden><div id="bkt"></div><div class="btns"><button class="go" id="bkn" data-i="bkNow"></button><button class="go" id="bkl" data-i="bkLater"></button></div></div>
   <div class="fpw">
     <button class="fp" id="fp">
       <svg viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
@@ -92,6 +94,16 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
   <div class="card" id="dcard" hidden>
     <h2 data-i="ordT"></h2>
     <div class="ord"><button id="omn" aria-label="-1">−</button><div><b id="ocn">0</b><span id="odv"></span></div><button id="opl" aria-label="+1">+</button></div>
+    <label for="xa" data-i="xL" style="margin-top:14px"></label>
+    <div class="btns" id="xch"><button data-q="20">+20</button><button data-q="30">+30</button><button data-q="50">+50</button><button data-q="100">+100</button></div>
+    <div class="btns" style="margin-top:8px"><input id="xa" type="number" inputmode="decimal" min="0" style="flex:2"><button id="xadd" data-i="xB"></button></div>
+  </div>
+  <div class="card" id="ccard" hidden>
+    <h2 data-i="cashT"></h2>
+    <div class="row"><span data-i="cashB"></span><b id="cbal"></b></div>
+    <label for="ca" data-i="amt"></label><input id="ca" type="number" inputmode="decimal" min="0">
+    <div class="btns"><button class="go" id="cin" data-i="cashIn"></button><button class="go" id="cout" data-i="cashOut"></button></div>
+    <details><summary data-i="cashH"></summary><div id="cl"></div></details>
   </div>
   <div class="card">
     <label for="rate" data-i="rate"></label>
@@ -111,12 +123,23 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
     <h2 data-i="ordC"></h2>
     <div class="nav"><button id="cprev"></button><b id="clabel"></b><button id="cnext"></button></div>
     <div class="row" style="margin-top:8px"><span data-i="ords"></span><b id="cval"></b></div>
+    <div class="row"><span data-i="xT"></span><b id="xval"></b></div>
+    <div class="row"><b data-i="ttl"></b><b id="tval"></b></div>
     <div id="ordl"></div>
+    <div id="xl"></div>
+    <details><summary data-i="ordAdd"></summary>
+      <div class="two"><div><label for="od" data-i="oDay"></label><input id="od" type="date"></div><div><label for="oc" data-i="oCnt"></label><input id="oc" type="number" inputmode="numeric" min="0"></div></div>
+      <label for="ox" data-i="oXtra"></label><input id="ox" type="number" inputmode="decimal" min="0">
+      <button class="go" id="oadd" data-i="oSave"></button>
+    </details>
+    <h2 style="margin-top:16px" data-i="ordRh"></h2>
+    <div class="btns"><button id="rq1" data-i="img"></button><button id="rq2">PDF</button><button id="rq3">Excel</button></div>
   </div>
   <div class="card">
     <h2 data-i="repH"></h2>
     <div class="btns"><button id="rp1" data-i="img"></button><button id="rp2">PDF</button><button id="rp3">Excel</button></div>
   </div>
+  <div class="card"><h2 data-i="stT"></h2><div id="st"></div></div>
   <div class="card">
     <div id="days"></div>
     <details id="det">
@@ -208,7 +231,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:500;padding:6px 0}
 <script>
 (function(){
 var KEY="attendance-v1";
-var D={rate:0,entries:[],open:null,deds:[],lang:"ar",name:"",cur:"",pin:"",mode:"system",acc:"teal",target:0,orders:{},oRate:7,dlv:false,remOn:false,remIn:"09:00",remOut:"17:00"};
+var D={rate:0,entries:[],open:null,deds:[],lang:"ar",name:"",cur:"",pin:"",mode:"system",acc:"teal",target:0,orders:{},extras:[],cash:[],lastBk:0,since:0,bkSnz:0,oRate:7,dlv:false,remOn:false,remIn:"09:00",remOut:"17:00"};
 var S=Object.assign({},D);
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(S,p);}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -244,7 +267,10 @@ tgS:["هدف ساعات الشهر (اختياري)","Monthly hours target (opti
 dlvL:["وضع مندوب التوصيل (حساب الأوردرات)","Delivery rider mode (count orders)"],orr:["سعر الأوردر","Price per order"],
 remL:["تذكير يومي بالحضور والانصراف","Daily punch-in / punch-out reminder"],remI:["وقت تذكير الحضور","Punch-in reminder time"],remO:["وقت تذكير الانصراف","Punch-out reminder time"],
 remInB:["ميعاد الحضور، متنساش تسجل","Time to punch in"],remOutB:["ميعاد الانصراف، متنساش تسجل","Time to punch out"],noPerm:["لازم تسمح بالإشعارات من إعدادات الموبايل","Please allow notifications in the phone settings"],
-wrk:["العمل والحساب","Work and pay"],ordC:["أوردرات التوصيل (من 5 لـ 20، ومن 20 لـ 5)","Delivery orders (5th to 20th, 20th to 5th)"],rem:["التذكيرات","Reminders"],today:["النهاردة","Today"],yday:["أمس","Yesterday"],hr:["ساعة","Hour"],mn:["دقيقة","Minute"],look:["المظهر","Appearance"],mSys:["حسب النظام","System"],mLight:["فاتح","Light"],mDark:["غامق","Dark"],accent:["اللون","Color"]
+wrk:["العمل والحساب","Work and pay"],ordC:["أوردرات التوصيل (من 5 لـ 20، ومن 20 لـ 5)","Delivery orders (5th to 20th, 20th to 5th)"],xL:["زيادة أوردر بعيد أو خدمة (جنيه)","Extra for a far order or service"],xB:["إضافة","Add"],xT:["إجمالي الزيادات","Extras total"],xAdd:["تمت إضافة","Added"],ttl:["الإجمالي","Total"],xW:["زيادة","Extra"],cashT:["عهدة التوصيل (فلوس الزبائن)","Delivery cash (customer money)"],cashB:["الباقي في إيدك","Cash in your hand"],cashIn:["تحصيل","Collected"],cashOut:["تسليم","Handed over"],cashH:["سجل العهدة","Cash log"],ordAdd:["أضف أوردرات ليوم","Add orders for a day"],oDay:["اليوم","Day"],oCnt:["عدد الأوردرات","Number of orders"],oXtra:["زيادة (اختياري)","Extra (optional)"],oSave:["إضافة","Add"],
+ordNeed:["اختار اليوم واكتب عدد أوردرات أو زيادة","Pick a day and enter orders or an extra"],ordR:["تقرير الأوردرات","Orders report"],ordRh:["تقرير الأوردرات للفترة","Orders report for this period"],
+stT:["إحصائيات الشهر","Month statistics"],stBH:["أكثر يوم ساعات","Longest day"],stAH:["متوسط الساعات في يوم العمل","Average hours per working day"],stBO:["أكثر يوم أوردرات","Most orders in a day"],stAO:["متوسط الأوردرات في اليوم","Average orders per working day"],stHrs:["الساعات يوميا","Hours per day"],stOrd:["الأوردرات يوميا","Orders per day"],
+bkWarn:["عدّى # يوم من آخر نسخة احتياطية. اعمل نسخة علشان بياناتك ما تضيعش.","# days since your last backup. Make one so your data is not lost."],bkNow:["عمل نسخة الآن","Back up now"],bkLater:["فكرني بعدين","Remind me later"],rem:["التذكيرات","Reminders"],today:["النهاردة","Today"],yday:["أمس","Yesterday"],hr:["ساعة","Hour"],mn:["دقيقة","Minute"],look:["المظهر","Appearance"],mSys:["حسب النظام","System"],mLight:["فاتح","Light"],mDark:["غامق","Dark"],accent:["اللون","Color"]
 };
 var TY={"عجز":["عجز","Shortfall"],"سلفة":["سلفة","Advance"],"مشتريات":["مشتريات","Purchase"],"خصم":["خصم","Deduction"],"مكافأة":["مكافأة","Bonus"]};
 var PAL={teal:[["#0f766e","#e3f1ef","#fff"],["#3cc4b5","#183a3a","#062a26"],["أخضر مزرق","Teal"]],blue:[["#1d4ed8","#e4ebfb","#fff"],["#7aa2ff","#1b2a4d","#0a1633"],["أزرق","Blue"]],purple:[["#7c3aed","#ece5fb","#fff"],["#b69cff","#2a2050","#1a0f3d"],["بنفسجي","Purple"]],rose:[["#be185d","#fbe4ee","#fff"],["#f472b6","#4a1d36","#3d0a22"],["وردي","Rose"]]};
@@ -299,6 +325,7 @@ function data(){
   o.order.forEach(function(k){var d=o.days[k];d.l.forEach(function(x){d.v+=(x.end-x.start)/36e5*x.rate});o.gross+=d.v});
   ds.forEach(function(x){if(x.type==="مكافأة")o.bt+=x.amt;else o.dt+=x.amt});
   if(S.dlv)Object.keys(S.orders).forEach(function(k){var a=k.split("-"),ms=new Date(+a[0],+a[1]-1,+a[2],12).getTime(),q=S.orders[k];if(ms>=s&&ms<=e&&q.n>0){o.oc+=q.n;o.ov+=q.n*q.r;o.od.push(k)}});
+  if(S.dlv)S.extras.forEach(function(x){if(x.ts>=s&&x.ts<=e)o.ov+=x.amt});
   o.od.sort().reverse();
   return o;
 }
@@ -308,8 +335,48 @@ function cyc(){
   var y=Math.floor(i/24),r=i%24,m=Math.floor(r/2);
   return r%2?[new Date(y,m,20),new Date(y,m+1,5)]:[new Date(y,m,5),new Date(y,m,20)];
 }
+function cidx(d){return d.getFullYear()*24+d.getMonth()*2+(d.getDate()<5?-1:d.getDate()<20?0:1)}
+function addOrd(){
+  var d=$("od").value,c=parseInt($("oc").value,10)||0,x=parseFloat($("ox").value)||0;
+  if(!d||(c<=0&&x<=0)){toast(t("ordNeed"));return}
+  var a=d.split("-"),dd=new Date(+a[0],+a[1]-1,+a[2],12);
+  if(c>0){var q=S.orders[d];if(!q)q=S.orders[d]={n:0,r:S.oRate};if(q.n===0)q.r=S.oRate;q.n+=c}
+  if(x>0)S.extras.push({id:Date.now()+"",amt:x,ts:dd.getTime()});
+  save();$("oc").value="";$("ox").value="";coff=Math.min(0,cidx(dd)-cidx(new Date()));render();toast(t("xAdd"))
+}
+$("oadd").onclick=addOrd;
+function stats(o){
+  var hs=[],os=[],bh=null,bo=null,wd=0,od=0;
+  for(var c=new Date(o.r[0]);c<=o.r[1];c.setDate(c.getDate()+1)){
+    var k=dkey(c.getTime()),dd=o.days[k],hv=dd?dd.h:0,q=S.dlv&&S.orders[k]?S.orders[k].n:0;
+    hs.push(hv);os.push(q);
+    if(hv>0){wd++;if(!bh||hv>bh.v)bh={k:k,v:hv}}
+    if(q>0){od++;if(!bo||q>bo.v)bo={k:k,v:q}}
+  }
+  var bars=function(a,cl){var mx=Math.max.apply(null,a);return '<div class="chart">'+a.map(function(v){return '<i style="height:'+(mx>0&&v>0?Math.max(4,v/mx*100):0)+'%;background:'+cl+'"></i>'}).join("")+'</div>'};
+  var tO=os.reduce(function(a,b){return a+b},0);
+  var s='<div class="row"><span>'+t("stHrs")+'</span></div>'+bars(hs,"var(--acc)")+
+    '<div class="row"><span>'+t("stBH")+'</span><b>'+(bh?dl(bh.k,{day:"numeric",month:"short"})+" · "+hm(bh.v):"-")+'</b></div>'+
+    '<div class="row"><span>'+t("stAH")+'</span><b>'+(wd?hm(o.hours/wd):"-")+'</b></div>';
+  if(S.dlv)s+='<div class="row" style="margin-top:12px"><span>'+t("stOrd")+'</span></div>'+bars(os,"var(--out)")+
+    '<div class="row"><span>'+t("stBO")+'</span><b>'+(bo?dl(bo.k,{day:"numeric",month:"short"})+" · "+bo.v:"-")+'</b></div>'+
+    '<div class="row"><span>'+t("stAO")+'</span><b>'+(od?num(tO/od):"-")+'</b></div>';
+  $("st").innerHTML=s;
+}
+function bkChk(){
+  var n=Date.now();if(!S.since){S.since=n;save()}
+  var base=Math.max(S.lastBk||0,S.since),has=S.entries.length||S.deds.length||Object.keys(S.orders).length;
+  var show=has&&n-base>14*864e5&&n-(S.bkSnz||0)>3*864e5;
+  $("bkb").hidden=!show;if(show)$("bkt").textContent=t("bkWarn").replace("#",Math.floor((n-base)/864e5));
+}
+$("bkn").onclick=function(){$("eb").click()};$("bkl").onclick=function(){S.bkSnz=Date.now();save();bkChk()};
 function ordTap(d){try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}var k=dkey(Date.now()),q=S.orders[k];if(!q)q=S.orders[k]={n:0,r:S.oRate};if(d>0&&q.n===0)q.r=S.oRate;q.n=Math.max(0,q.n+d);save();render()}
 $("opl").onclick=function(){ordTap(1)};$("omn").onclick=function(){ordTap(-1)};
+function addX(a){if(!(a>0)){toast(t("needAmt"));return}S.extras.push({id:Date.now()+"",amt:a,ts:Date.now()});save();render();toast(t("xAdd")+" "+num(a))}
+$("xch").onclick=function(ev){var q=ev.target.dataset&&ev.target.dataset.q;if(q)addX(+q)};
+$("xadd").onclick=function(){addX(parseFloat($("xa").value));$("xa").value=""};
+function addC(y){var a=parseFloat($("ca").value);if(!(a>0)){toast(t("needAmt"));return}S.cash.push({id:Date.now()+"",t:y,amt:a,ts:Date.now()});$("ca").value="";save();render();toast(t("xAdd")+" "+num(a))}
+$("cin").onclick=function(){addC("in")};$("cout").onclick=function(){addC("out")};
 function sched(){
   var N=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(!N)return;
   N.cancel({notifications:[{id:1},{id:2}]}).catch(function(){}).then(function(){
@@ -332,13 +399,17 @@ function render(){
   $("dtot").innerHTML=money(o.dt);$("btot").innerHTML=money(o.bt);$("net").innerHTML=money(o.gross+o.ov+o.bt-o.dt);
   $("orow").hidden=!S.dlv;$("oval").innerHTML=o.oc+" · "+money(o.ov);
   $("trow").hidden=!(+S.target>0);if(+S.target>0){$("tgv").textContent=hm(o.hours)+" / "+hm(+S.target)+(o.hours<S.target?" · "+t("left")+" "+hm(S.target-o.hours):"");$("tbar").style.width=Math.min(100,o.hours/S.target*100)+"%"}
-  $("dcard").hidden=!S.dlv;var oq=S.orders[dkey(Date.now())];$("ocn").textContent=oq?oq.n:0;$("odv").innerHTML=money(oq?oq.n*oq.r:0);
+  $("dcard").hidden=!S.dlv;var oq=S.orders[dkey(Date.now())];$("ocn").textContent=oq?oq.n:0;$("ccard").hidden=!S.dlv;var cb=0;S.cash.forEach(function(x){cb+=x.t==="in"?x.amt:-x.amt});$("cbal").innerHTML=money(cb);
+  $("cl").innerHTML=S.cash.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,40).map(function(x){var i=x.t==="in";return '<div class="day"><div class="dh"><span>'+t(i?"cashIn":"cashOut")+' · '+dl(dkey(x.ts),{weekday:"short",day:"numeric",month:"short"})+'</span><span class="'+(i?"plus":"minus")+'">'+(i?"+ ":"- ")+money(x.amt)+'</span></div><div class="ses"><span></span><button class="dl" data-cd="'+x.id+'">'+t("del")+'</button></div></div>'}).join("");
+  var xt=0,tk=dkey(Date.now());S.extras.forEach(function(x){if(dkey(x.ts)===tk)xt+=x.amt});$("odv").innerHTML=money(oq?oq.n*oq.r:0)+(xt>0?" + "+money(xt):"");
   var cc=cyc(),cs=cc[0].getTime(),ce=cc[1].getTime(),cn=0,cv=0,ck=[];
   if(S.dlv)Object.keys(S.orders).forEach(function(k){var a=k.split("-"),ms=new Date(+a[0],+a[1]-1,+a[2]).getTime(),q=S.orders[k];if(ms>=cs&&ms<ce&&q.n>0){cn+=q.n;cv+=q.n*q.r;ck.push(k)}});
   ck.sort().reverse();
+  var xs=0,xk=[];if(S.dlv)S.extras.forEach(function(x){if(x.ts>=cs&&x.ts<ce){xs+=x.amt;xk.push(x)}});xk.sort(function(a,b){return b.ts-a.ts});
   $("ordc").hidden=!S.dlv;$("cnext").disabled=coff>=0;
   $("clabel").textContent=cc[0].toLocaleDateString(loc(),fo)+(L==="ar"?" إلى ":" to ")+cc[1].toLocaleDateString(loc(),fo);
-  $("cval").innerHTML=cn+" · "+money(cv);
+  $("cval").innerHTML=cn+" · "+money(cv);$("xval").innerHTML=money(xs);$("tval").innerHTML=money(cv+xs);
+  $("xl").innerHTML=xk.map(function(x){return '<div class="day"><div class="dh"><span>'+t("xW")+' · '+dl(dkey(x.ts),{weekday:"short",day:"numeric",month:"short"})+'</span><span>'+money(x.amt)+'</span></div><div class="ses"><span></span><button class="dl" data-xd="'+x.id+'">'+t("del")+'</button></div></div>'}).join("");
   $("ordl").innerHTML=ck.map(function(k){var q=S.orders[k];return '<div class="day"><div class="dh"><span>'+dl(k,{weekday:"short",day:"numeric",month:"short"})+'</span><span>'+q.n+' × '+num(q.r)+' = '+money(q.n*q.r)+'</span></div><div class="ses"><span></span><span><button data-om="'+k+'">−</button><button data-op="'+k+'">+</button></span></div></div>'}).join("");
   $("days").innerHTML=o.order.length?o.order.map(function(k){var d=o.days[k];
     return '<div class="day"><div class="dh"><span>'+dl(k,{weekday:"long",day:"numeric",month:"short"})+'</span><span>'+hm(d.h)+' · '+money(d.v)+'</span></div>'+
@@ -347,7 +418,7 @@ function render(){
   $("deds").innerHTML=o.ds.length?o.ds.map(function(x){var b=x.type==="مكافأة";
     return '<div class="day"><div class="dh"><span>'+esc(ty(x.type))+(x.note?" - "+esc(x.note):"")+'</span><span class="'+(b?"plus":"minus")+'">'+(b?"+ ":"- ")+money(x.amt)+'</span></div><div class="ses"><span>'+dl(dkey(x.ts),{day:"numeric",month:"short"})+'</span><button class="dl" data-d="'+x.id+'">'+t("del")+'</button></div></div>'
   }).join(""):'<div class="empty">'+t("noth")+'</div>';
-  clockUI();
+  clockUI();bkChk();stats(o);
 }
 function clockUI(){
   $("fp").className="fp"+(S.open?" on":"");
@@ -411,10 +482,12 @@ document.addEventListener("click",function(ev){
   if(b.dataset.op||b.dataset.om){var k=b.dataset.op||b.dataset.om,q=S.orders[k];if(q){q.n=Math.max(0,q.n+(b.dataset.op?1:-1));save();render()}return}
   if(b.dataset.x){startEdit(b.dataset.x);return}
   if(b.dataset.c){S.acc=b.dataset.c;save();theme();tr();return}
-  if(!(b.dataset.e||b.dataset.d))return;
+  if(!(b.dataset.e||b.dataset.d||b.dataset.xd||b.dataset.cd))return;
   if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent=t("sure");setTimeout(render,3000);return}
   if(b.dataset.e)S.entries=S.entries.filter(function(x){return x.id!==b.dataset.e});
   if(b.dataset.d)S.deds=S.deds.filter(function(x){return x.id!==b.dataset.d});
+  if(b.dataset.xd)S.extras=S.extras.filter(function(x){return x.id!==b.dataset.xd});
+  if(b.dataset.cd)S.cash=S.cash.filter(function(x){return x.id!==b.dataset.cd});
   save();render();
 });
 
@@ -445,11 +518,11 @@ function canvas(R){
   if(R.name){g.fillText(R.name,X[0],y);y+=32}
   g.fillText(t("per")+": "+R.per,X[0],y);y+=30;
   g.fillStyle="#0f766e";g.fillRect(40,y,720,2);y+=34;g.fillStyle="#14262b";
-  g.font="bold 20px system-ui,Tahoma,Arial,sans-serif";[t("day"),t("time"),t("hrsC")].forEach(function(h,i){g.fillText(h,X[i],y)});
+  g.font="bold 20px system-ui,Tahoma,Arial,sans-serif";(R.th||[t("day"),t("time"),t("hrsC")]).forEach(function(h,i){g.fillText(h,X[i],y)});
   g.font="20px system-ui,Tahoma,Arial,sans-serif";
   R.rows.forEach(function(r){y+=44;r.forEach(function(v,i){g.fillText(v,X[i],y)})});
   y+=26;g.fillStyle="#0f766e";g.fillRect(40,y,720,2);y+=40;g.fillStyle="#14262b";
-  g.font="bold 24px system-ui,Tahoma,Arial,sans-serif";g.fillText(t("tot")+": "+R.total,X[0],y);
+  g.font="bold 24px system-ui,Tahoma,Arial,sans-serif";g.fillText((R.tl||t("tot"))+": "+R.total,X[0],y);
   return c;
 }
 function mkpdf(j,w,h){
@@ -466,12 +539,12 @@ function mkpdf(j,w,h){
   var x=n;add("xref\n0 6\n0000000000 65535 f \n"+O.map(function(o){return ("0000000000"+o).slice(-10)+" 00000 n \n"}).join("")+"trailer<</Size 6/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");
   var r=new Uint8Array(n),p=0;P.forEach(function(b){r.set(b,p);p+=b.length});return r;
 }
-function expo(k){
-  var R=rep(),f="mypay-"+dkey(Date.now());
+function expo(k,Q){
+  var R=Q||rep(),f="mypay-"+(Q?"orders-":"")+dkey(Date.now());
   if(k==="csv"){
     var q=function(v){return '"'+String(v).replace(/"/g,'""')+'"'};
     var rows=[[R.title],[t("per"),R.per]];if(R.name)rows.push([R.name]);
-    rows.push([t("day"),t("time"),t("hrsC")]);R.rows.forEach(function(r){rows.push(r)});rows.push([t("tot"),"",R.total]);
+    rows.push(R.th||[t("day"),t("time"),t("hrsC")]);R.rows.forEach(function(r){rows.push(r)});rows.push([R.tl||t("tot"),"",R.total]);
     out(f+".csv","text/csv",new TextEncoder().encode("\uFEFF"+rows.map(function(r){return r.map(q).join(",")}).join("\r\n")));
   }else{
     var c=canvas(R);
@@ -480,6 +553,15 @@ function expo(k){
   }
 }
 $("rp1").onclick=function(){expo("png")};$("rp2").onclick=function(){expo("pdf")};$("rp3").onclick=function(){expo("csv")};
+function repO(){
+  var cc=cyc(),cs=cc[0].getTime(),ce=cc[1].getTime(),fo={day:"numeric",month:"short",year:"numeric"},ev=[],tot=0,sd={weekday:"short",day:"numeric",month:"short"};
+  Object.keys(S.orders).forEach(function(k){var a=k.split("-"),ms=new Date(+a[0],+a[1]-1,+a[2]).getTime(),q=S.orders[k];if(ms>=cs&&ms<ce&&q.n>0)ev.push([k,dl(k,sd),q.n+" × "+num(q.r),q.n*q.r])});
+  S.extras.forEach(function(x){if(x.ts>=cs&&x.ts<ce){var k=dkey(x.ts);ev.push([k,dl(k,sd)+" ("+t("xW")+")","",x.amt])}});
+  ev.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});
+  ev.forEach(function(r){tot+=r[3]});
+  return{title:t("app")+" - "+t("ordR"),name:S.name,per:cc[0].toLocaleDateString(loc(),fo)+" - "+cc[1].toLocaleDateString(loc(),fo),th:[t("day"),t("ords"),t("amt")],tl:t("ttl"),total:num(tot)+" "+cu(),rows:ev.map(function(r){return[r[1],r[2],num(r[3])+" "+cu()]})};
+}
+$("rq1").onclick=function(){expo("png",repO())};$("rq2").onclick=function(){expo("pdf",repO())};$("rq3").onclick=function(){expo("csv",repO())};
 
 /* settings, backup, PIN */
 $("mo").onchange=function(){S.mode=this.value;save();theme()};
@@ -493,7 +575,7 @@ $("nm").oninput=function(){S.name=this.value.trim();save()};
 $("cu").oninput=function(){S.cur=this.value.trim();save();render()};
 $("sp").onclick=function(){var v=$("pn").value;if(!/^\d{4,8}$/.test(v)){toast(t("fmt"));return}S.pin=hs(v);save();$("pn").value="";toast(t("pinOk"));tr()};
 $("rpin").onclick=function(){S.pin="";save();toast(t("pinOff"));tr()};
-$("eb").onclick=function(){out("mypay-backup-"+dkey(Date.now())+".json","application/json",new TextEncoder().encode(JSON.stringify(S)))};
+$("eb").onclick=function(){S.lastBk=Date.now();save();bkChk();out("mypay-backup-"+dkey(Date.now())+".json","application/json",new TextEncoder().encode(JSON.stringify(S)))};
 $("ib").onclick=function(){
   var b=this;
   if(!b.dataset.a){b.dataset.a=1;b.textContent=t("imps");setTimeout(function(){delete b.dataset.a;b.textContent=t("imp")},4000);return}
@@ -509,7 +591,7 @@ $("lk").onclick=function(){if(hs($("lp").value)===S.pin)$("lock").hidden=true;el
 document.addEventListener("visibilitychange",function(){if(document.hidden&&Date.now()-skip>60000)lockOn()});
 
 $("md").value=dkey(Date.now());$("dd").value=dkey(Date.now());
-initT();theme();tr();render();lockOn();sched();
+$("od").value=dkey(Date.now());initT();theme();tr();render();lockOn();sched();
 })();
 </script>
 </body>
