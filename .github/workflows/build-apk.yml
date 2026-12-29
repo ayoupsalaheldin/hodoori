@@ -33,3 +33,4 @@ jobs:
           name: My Pay (build ${{ github.run_number }})
           files: my-pay.apk
           make_latest: true
+
